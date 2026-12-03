@@ -6,11 +6,14 @@ const PLACES_SCOPE = "https://www.googleapis.com/auth/maps-platform.places.detai
 const BASE_MASK = [
   "rating",
   "userRatingCount",
-  "attributions",
+  "attributions.provider",
+  "attributions.providerUri",
   "reviews.name",
   "reviews.rating",
-  "reviews.text",
-  "reviews.authorAttribution",
+  "reviews.text.text",
+  "reviews.authorAttribution.displayName",
+  "reviews.authorAttribution.uri",
+  "reviews.authorAttribution.photoUri",
   "reviews.googleMapsUri",
   "reviews.relativePublishTimeDescription",
 ];
