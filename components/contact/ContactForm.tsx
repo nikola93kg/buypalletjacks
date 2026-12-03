@@ -45,8 +45,8 @@ export default function ContactForm({ className }: { className?: string }) {
     e.preventDefault();
     if (!executeRecaptcha) return;
 
-    const token = await executeRecaptcha("contact_form");
     const formData = new FormData(e.currentTarget);
+    const token = await executeRecaptcha("contact_form");
     formData.append("recaptcha_token", token);
 
     startTransition(() => {
