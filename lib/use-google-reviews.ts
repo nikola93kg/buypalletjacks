@@ -15,6 +15,10 @@ export function useGoogleReviews(enabled: boolean, languageCode: "en" | "es") {
     const section = document.getElementById("reviews");
     if (!section || attempted.current || !("IntersectionObserver" in window)) return;
 
+    const analyticsWindow = window as AnalyticsWindow;
+    const trackView = () => {
+      analyticsWindow.gtag?.("event", "reviews_section_view", { send_to: "G-TTV25THJJH" });
+    };
     let inViewport = false;
     const onVisible = () => {
       if (!inViewport || document.visibilityState !== "visible" || attempted.current) return;
@@ -22,7 +26,11 @@ export function useGoogleReviews(enabled: boolean, languageCode: "en" | "es") {
       observer.disconnect();
       document.removeEventListener("visibilitychange", onVisible);
 
-      (window as AnalyticsWindow).gtag?.("event", "google_reviews_view", { send_to: "G-TTV25THJJH" });
+      if (analyticsWindow.gtag) {
+        trackView();
+      } else {
+        window.addEventListener("reviews-analytics-ready", trackView, { once: true });
+      }
       if (!enabled) return;
 
       void fetch("/api/google-reviews?language=" + languageCode, {
@@ -50,6 +58,7 @@ export function useGoogleReviews(enabled: boolean, languageCode: "en" | "es") {
     return () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("reviews-analytics-ready", trackView);
     };
   }, [enabled, languageCode]);
 

@@ -163,6 +163,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
                 gtag('config', 'G-TTV25THJJH');
+                window.dispatchEvent(new Event('reviews-analytics-ready'));
               `}
             </Script>
           </>
