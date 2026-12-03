@@ -60,6 +60,27 @@ export function reviewsEnabled(env: NodeJS.ProcessEnv): boolean {
     && env.VERCEL_ENV === "production";
 }
 
+export function isGoogleReviewsRequest(request: Request): boolean {
+  const headers = request.headers;
+  const url = new URL(request.url);
+  // Next can use an internal URL behind the deployment proxy.
+  const host = headers.get("host") ?? url.host;
+  const protocol = headers.get("x-forwarded-proto") ?? url.protocol.slice(0, -1);
+  const userAgent = headers.get("user-agent") ?? "";
+  const prefetch = [headers.get("sec-purpose"), headers.get("purpose")]
+    .some((value) => /\b(?:prefetch|prerender)\b/i.test(value ?? ""));
+
+  return request.method === "POST"
+    && headers.get("origin") === protocol + "://" + host
+    && (!headers.has("sec-fetch-site") || headers.get("sec-fetch-site") === "same-origin")
+    && headers.get("x-google-reviews") === "visible"
+    && !headers.has("next-router-prefetch")
+    && !headers.has("next-router-segment-prefetch")
+    && !prefetch
+    && userAgent.length > 0
+    && !/(?:bot|crawler|spider|slurp|headless|lighthouse|facebookexternalhit|preview)/i.test(userAgent);
+}
+
 function expectedClaims(token: string, profile: ReviewProfile): boolean {
   try {
     const parts = token.split(".");

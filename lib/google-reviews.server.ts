@@ -1,7 +1,4 @@
 import "server-only";
-import { cache } from "react";
-import { headers } from "next/headers";
-import { connection } from "next/server";
 import {
   loadGoogleReviews,
   profileLink,
@@ -18,28 +15,16 @@ const profile: ReviewProfile = {
 
 export const googleBusinessUrl = profileLink(profile);
 
-const readGoogleReviews = cache(async (languageCode: "en" | "es") => {
-  if (!reviewsEnabled(process.env)) return;
+export function googleReviewsEnabled() {
+  return reviewsEnabled(process.env);
+}
 
-  // Stop prerendering here. Only a Vercel function request supplies the identity token.
-  await connection();
-  const requestHeaders = await headers();
-  if (requestHeaders.has("next-router-prefetch") ||
-      requestHeaders.has("next-router-segment-prefetch") ||
-      /\bprefetch\b/i.test(requestHeaders.get("sec-purpose") ?? requestHeaders.get("purpose") ?? "") ||
-      /\b(?:bot|crawler|spider)\b/i.test(requestHeaders.get("user-agent") ?? "")) {
-    return;
-  }
-  const identityToken = requestHeaders.get("x-vercel-oidc-token");
+export function getGoogleReviews(headers: Headers, languageCode: "en" | "es") {
   return loadGoogleReviews({
     env: process.env,
     profile,
-    identityToken,
+    identityToken: headers.get("x-vercel-oidc-token"),
     languageCode,
     report: ({ stage, status }) => console.warn("Google Reviews unavailable", { stage, status }),
   });
-});
-
-export function getGoogleReviews(languageCode: "en" | "es" = "en") {
-  return readGoogleReviews(languageCode);
 }

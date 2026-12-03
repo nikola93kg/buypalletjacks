@@ -16,6 +16,7 @@ import Warranty from "@/components/home/Warranty";
 import DeliveryBulk from "@/components/home/DeliveryBulk";
 import GalleryPreview from "@/components/home/GalleryPreview";
 import GoogleReviews from "@/components/home/GoogleReviews";
+import { googleReviewsEnabled, googleBusinessUrl } from "@/lib/google-reviews.server";
 import Faq, { HOME_FAQS } from "@/components/home/Faq";
 import FinalCTA from "@/components/home/FinalCTA";
 import { LOCATION_COUNT } from "@/lib/locations";
@@ -59,7 +60,7 @@ export default function HomePage() {
       <Warranty />
       <DeliveryBulk />
       <GalleryPreview />
-      <GoogleReviews />
+      <GoogleReviews googleBusinessUrl={googleBusinessUrl} enabled={googleReviewsEnabled()} />
       <Faq />
       <FinalCTA />
     </>

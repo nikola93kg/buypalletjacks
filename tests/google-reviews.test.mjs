@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadGoogleReviews, profileLink } from "../lib/google-reviews-core.ts";
+import { isGoogleReviewsRequest, loadGoogleReviews, profileLink } from "../lib/google-reviews-core.ts";
 
 const team = "nikolas-projects-d3f14780";
 const profile = { name: "Example business", placeId: "example-place", vercelProject: "example", vercelProjectId: "prj_example" };
@@ -133,3 +133,38 @@ for (const [stage, statuses, expected] of [
     assert.deepEqual(issues, [{ stage, status: statuses.at(-1) }]);
   });
 }
+
+test("only a deliberate same-origin browser POST can load reviews", () => {
+  const url = "https://example.com/api/google-reviews?language=en";
+  const headers = {
+    origin: "https://example.com",
+    "sec-fetch-site": "same-origin",
+    "x-google-reviews": "visible",
+    "user-agent": "Mozilla/5.0 Chrome/131.0.0.0",
+  };
+  const makeRequest = (overrides = {}, method = "POST") =>
+    new Request(url, { method, headers: { ...headers, ...overrides } });
+
+  assert.equal(isGoogleReviewsRequest(makeRequest()), true);
+  const proxied = new Request("http://localhost:3000/api/google-reviews?language=en", {
+    method: "POST",
+    headers: { ...headers, host: "example.com", "x-forwarded-proto": "https" },
+  });
+  assert.equal(isGoogleReviewsRequest(proxied), true);
+  assert.equal(isGoogleReviewsRequest(makeRequest({}, "GET")), false);
+  for (const overrides of [
+    { origin: "https://another.example.com" },
+    { origin: "" },
+    { "sec-fetch-site": "cross-site" },
+    { "x-google-reviews": "" },
+    { "next-router-prefetch": "1" },
+    { "next-router-segment-prefetch": "/foo" },
+    { "sec-purpose": "prefetch;prerender" },
+    { "sec-purpose": "something", purpose: "prefetch" },
+    { "user-agent": "Googlebot/2.1" },
+    { "user-agent": "Mozilla/5.0 HeadlessChrome" },
+    { "user-agent": "" },
+  ]) {
+    assert.equal(isGoogleReviewsRequest(makeRequest(overrides)), false, JSON.stringify(overrides));
+  }
+});

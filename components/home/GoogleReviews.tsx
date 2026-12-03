@@ -1,5 +1,7 @@
+"use client";
+
 import { ExternalLink } from "lucide-react";
-import { getGoogleReviews, googleBusinessUrl } from "@/lib/google-reviews.server";
+import { useGoogleReviews } from "@/lib/use-google-reviews";
 
 // ── Sub-components ─────────────────────────────────────────
 function StarRating({ rating, size = "sm" }: { rating: number; size?: "sm" | "lg" }) {
@@ -35,15 +37,21 @@ function GoogleLogo({ className }: { className?: string }) {
   );
 }
 
-// ── Server Component ───────────────────────────────────────
-export default async function GoogleReviews() {
-  const data = await getGoogleReviews();
+export default function GoogleReviews({
+  googleBusinessUrl,
+  enabled,
+}: {
+  googleBusinessUrl: string;
+  enabled: boolean;
+}) {
+  const data = useGoogleReviews(enabled, "en");
   const reviews = data?.reviews ?? [];
   const rating = data?.overallRating;
   const reviewCount = data?.totalReviews;
 
   return (
     <section
+      id="reviews"
       className="section-padding bg-[#F1F5F9]"
       aria-labelledby="reviews-heading"
     >
